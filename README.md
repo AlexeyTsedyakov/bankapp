@@ -22,7 +22,7 @@
 * сервиса уведомлений (Notifications).
 
 Java, Spring Boot, Spring Web MVC, Spring Security, Spring Data JDBC, Spring Cloud (Gateway, Consul),
-Thymeleaf, HTMX, Bulma, Postgres, Flyway, Keycloak, Consul, Mailpit, Docker, Kubernetes, Helm
+Thymeleaf, HTMX, Bulma, Postgres, Flyway, Keycloak, Consul, Mailpit, Docker, Kubernetes, Helm, Jenkins
 
 ## Требования
 
@@ -36,16 +36,10 @@ Thymeleaf, HTMX, Bulma, Postgres, Flyway, Keycloak, Consul, Mailpit, Docker, Kub
 
 ## Как запустить с помощью Kubernetes
 
-### Требования
+Инструкция рассчитана на встроенный кластер `kubeadm` в **Docker Desktop**. 
+Также должны быть установлены: `kubectl`, `helm`
 
-Инструкция рассчитана на встроенный кластер `kubeadm` в **Docker Desktop**. Также должны быть установлены:
-
-- `kubectl`
-- `helm`
-
-### Шаги запуска
-
-1. [Собрать приложение](#сборка-проекта).
+1. [Собрать приложение](#как-собирать).
 
 2. Собрать Docker-образы:
 
@@ -61,8 +55,7 @@ Thymeleaf, HTMX, Bulma, Postgres, Flyway, Keycloak, Consul, Mailpit, Docker, Kub
 
    # Установить контроллер Gateway API (NGINX Gateway Fabric)
    kubectl kustomize "https://github.com/nginx/nginx-gateway-fabric/config/crd/gateway-api/standard?ref=v2.9.1" | kubectl apply -f -
-   helm upgrade --install ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
-     -n nginx-gateway --create-namespace
+   helm install ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric --create-namespace -n nginx-gateway
    kubectl wait --timeout=5m -n nginx-gateway deployment/ngf-nginx-gateway-fabric --for=condition=Available
    ```
 
@@ -73,6 +66,32 @@ Thymeleaf, HTMX, Bulma, Postgres, Flyway, Keycloak, Consul, Mailpit, Docker, Kub
    ```
 
 5. Перейти на: http://localhost:8080
+
+## Как запустить с помощью Jenkins
+
+1. Поднять контейнер Jenkins:
+
+   ```bash
+   docker compose -f jenkins/docker-compose.yaml up -d --build
+   ```
+
+2. Открыть http://localhost:8081, получить пароль первого входа и пройти мастер настройки (*Install suggested plugins*):
+
+   ```bash
+   docker exec bankapp-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+   ```
+
+3. Подготовить копию `~/.kube/config` для доступа из контейнера — в блоке `clusters` заменить:
+   * `server` на `https://host.docker.internal:6443`;
+   * `certificate-authority-data` на `insecure-skip-tls-verify: true`.
+
+4. Добавить два секрета (*Manage Jenkins → Credentials → Global → Add Credentials*, тип **Secret file**):
+   * `kubeconfig` — подготовленная копия `~/.kube/config`;
+   * `bankapp-env` — файл `.env` из корня проекта.
+
+5. Создать джобу типа **Pipeline** (*Pipeline script from SCM → Git*): указать URL репозитория, ветку `*/master` и путь к скрипту `Jenkinsfile`.
+
+6. Запустить сборку (**Build Now**). После завершения перейти на http://localhost:8080.
 
 ## Как тестировать
 

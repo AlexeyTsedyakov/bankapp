@@ -1,0 +1,26 @@
+name: bankapp-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: bankapp-jenkins:latest
+    container_name: bankapp-jenkins
+    user: root
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+      - "50000:50000"
+    environment:
+      GRADLE_USER_HOME: /var/jenkins_home/.gradle
+      KUBECONFIG: /var/jenkins_home/.kube/config
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - gradle_cache:/var/jenkins_home/.gradle
+      - /var/run/docker.sock:/var/run/docker.sock
+      # - ./kubeconfig:/var/jenkins_home/.kube/kubeconfig:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  jenkins_home:
+  gradle_cache:

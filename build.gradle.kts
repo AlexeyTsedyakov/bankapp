@@ -2,14 +2,14 @@ import com.google.cloud.tools.jib.gradle.JibExtension
 
 plugins {
     java
-    id("org.springframework.boot") version "4.1.1" apply false
+    id("org.springframework.boot") version "4.2.0" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
     id("com.google.cloud.tools.jib") version "3.5.5" apply false
 }
 
 allprojects {
     group = "org.example"
-    version = "1.0"
+    version = "2.0"
 
     repositories {
         mavenCentral()
@@ -26,7 +26,7 @@ subprojects {
 
     extensions.configure<JibExtension> {
         from {
-            image = "public.ecr.aws/docker/library/eclipse-temurin:25-jre-alpine"
+            image = "docker://eclipse-temurin:25-jre-alpine"
         }
         to {
             image = "${imagePrefix}bankapp-${project.name}:${project.version}"
