@@ -8,7 +8,7 @@
 * класть виртуальные деньги на счёт и снимать их;
 * переводить деньги между своими счетами с учётом конвертации в различные валюты;
 * переводить деньги на другой счёт с учётом конвертации в различные валюты;
-* получать уведомления по email: проверить ящик можно по адресу http://localhost:8025 (Mailpit).
+* получать уведомления по email: проверить ящик можно по адресу http://mailpit.localhost:8080 (Mailpit).
 
 Приложение состоит из следующих микросервисов:
 
@@ -22,52 +22,57 @@
 * сервиса уведомлений (Notifications).
 
 Java, Spring Boot, Spring Web MVC, Spring Security, Spring Data JDBC, Spring Cloud (Gateway, Consul),
-Thymeleaf, HTMX, Bulma, Postgres, Flyway, Keycloak, Consul, Mailpit, Docker
+Thymeleaf, HTMX, Bulma, Postgres, Flyway, Keycloak, Consul, Mailpit, Docker, Kubernetes, Helm
 
 ## Требования
 
 * Java 25+
-* Postgres 18+
-* Keycloak 26+
-* Consul 2.1+
-* Mailpit 1.32+
-
-Либо
-
-* Docker
+* Docker, Kubernetes
 
 ## Как собирать
 
 1. Создать `.env` файл из шаблона [.env.example](.env.example) в корне проекта. Значения по-умолчанию можно оставить
 2. `./gradlew clean build`
 
-## Как запустить с помощью Docker
+## Как запустить с помощью Kubernetes
 
-1. [Собрать приложение](#как-собирать)
-2. `docker-compose up`
-3. Перейти на `http://localhost:8080`
+### Требования
 
-## Как запустить локально
+Инструкция рассчитана на встроенный кластер `kubeadm` в **Docker Desktop**. Также должны быть установлены:
 
-1. [Собрать проект](#как-собирать)
-2. Установить Postgres и создать базу `bankapp`
-3. Установить Keycloak и импортировать realm из файла [realm-export.json](keycloak/realm-export.json)
-4. Установить Consul
-5. Установить Mailpit
-6. Параметры подключений установить в `.env` файле
-7. Запустить модули приложения:
+- `kubectl`
+- `helm`
 
-* `./gradlew :accounts:bootRun`
-* `./gradlew :api-gateway:bootRun`
-* `./gradlew :blocker:bootRun`
-* `./gradlew :cash:bootRun`
-* `./gradlew :exchange:bootRun`
-* `./gradlew :exchange-generator:bootRun`
-* `./gradlew :front-ui:bootRun`
-* `./gradlew :notifications:bootRun`
-* `./gradlew :transfer:bootRun`
+### Шаги запуска
 
-8. Перейти на `http://localhost:8080`
+1. [Собрать приложение](#сборка-проекта).
+
+2. Собрать Docker-образы:
+
+   ```bash
+   ./gradlew jibDockerBuild
+   ```
+
+3. Подготовить кластер Kubernetes:
+
+   ```bash
+   # Создать секрет из файла .env
+   kubectl create secret generic bankapp-secrets --from-env-file=.env
+
+   # Установить контроллер Gateway API (NGINX Gateway Fabric)
+   kubectl kustomize "https://github.com/nginx/nginx-gateway-fabric/config/crd/gateway-api/standard?ref=v2.9.1" | kubectl apply -f -
+   helm upgrade --install ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
+     -n nginx-gateway --create-namespace
+   kubectl wait --timeout=5m -n nginx-gateway deployment/ngf-nginx-gateway-fabric --for=condition=Available
+   ```
+
+4. Установить Helm-релиз приложения:
+
+   ```bash
+   helm upgrade --install bankapp ./helm/bankapp
+   ```
+
+5. Перейти на: http://localhost:8080
 
 ## Как тестировать
 

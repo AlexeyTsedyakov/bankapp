@@ -1,0 +1,59 @@
+replicaCount: 1
+fullnameOverride: exchange-generator
+
+image:
+  repository: bankapp-exchange-generator
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+startupProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: management
+  failureThreshold: 18
+  periodSeconds: 5
+
+livenessProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: management
+
+readinessProbe:
+  httpGet:
+    path: /actuator/health/readiness
+    port: management
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+existingSecret: "bankapp-secrets"
+
+config:
+  server:
+    port: 8080
+    managementPort: 9090
+
+  keycloak:
+    httpHost: keycloak
+    httpPort: 8088
+    httpManagementPort: 9000
+    realm: bankapp
+    bootstrapAdminUsername: admin
+
+  gateway:
+    name: bankapp-gateway
+    host: bankapp-gateway.envoy-gateway-system.svc.cluster.local
+    port: 8080

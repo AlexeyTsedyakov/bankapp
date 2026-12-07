@@ -1,0 +1,70 @@
+replicaCount: 1
+fullnameOverride: blocker
+
+image:
+  repository: bankapp-blocker
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+startupProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: management
+  failureThreshold: 18
+  periodSeconds: 5
+
+livenessProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: management
+
+readinessProbe:
+  httpGet:
+    path: /actuator/health/readiness
+    port: management
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+existingSecret: "bankapp-secrets"
+
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: bankapp-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/blocker
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /blocker
+
+config:
+  server:
+    port: 8080
+    managementPort: 9090
+
+  keycloak:
+    httpHost: keycloak
+    httpPort: 8088
+    httpManagementPort: 9000
+    realm: bankapp
+    bootstrapAdminUsername: admin

@@ -1,0 +1,84 @@
+replicaCount: 1
+fullnameOverride: keycloak
+
+image:
+  repository: quay.io/keycloak/keycloak
+  pullPolicy: IfNotPresent
+  tag: "26.8.1"
+
+imagePullSecrets: []
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext: {}
+
+args:
+  - start-dev
+  - --import-realm
+
+service:
+  type: ClusterIP
+
+httpRoute:
+  enabled: true
+  hostnames:
+    - keycloak.localhost
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+realmImport:
+  enabled: true
+  fileName: realm-export.json
+  # Optional inline override (e.g. via --set-file keycloak.realmImport.content=keycloak/realm-export.json).
+  # If empty, falls back to files/realm-export.json bundled in the chart.
+  content: ""
+
+persistence:
+  enabled: true
+  storageClassName: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 1Gi
+
+resources: {}
+
+startupProbe:
+  httpGet:
+    path: /health/started
+    port: management
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 60
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: management
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: management
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+existingSecret: "bankapp-secrets"
+
+config:
+  keycloak:
+    httpHost: keycloak
+    httpPort: 8088
+    httpManagementPort: 9000
+    realm: bankapp
+    bootstrapAdminUsername: admin

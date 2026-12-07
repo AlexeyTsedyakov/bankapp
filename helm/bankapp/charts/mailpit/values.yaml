@@ -1,0 +1,62 @@
+replicaCount: 1
+fullnameOverride: mailpit
+
+image:
+  repository: axllent/mailpit
+  pullPolicy: IfNotPresent
+  tag: "v1.32.0"
+
+imagePullSecrets: []
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  type: ClusterIP
+
+httpRoute:
+  enabled: true
+  hostnames:
+    - mailpit.localhost
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+resources: {}
+
+startupProbe:
+  exec:
+    command:
+      - /mailpit
+      - readyz
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 10
+
+readinessProbe:
+  exec:
+    command:
+      - /mailpit
+      - readyz
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 6
+
+livenessProbe:
+  exec:
+    command:
+      - /mailpit
+      - readyz
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 6
+
+config:
+  mailpit:
+    host: mailpit
+    smtpPort: 1025
+    uiPort: 8025

@@ -1,6 +1,10 @@
 server:
-  port: 0
+  port: ${SERVER_PORT:0}
   forward-headers-strategy: native
+
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:}
 
 spring:
   application:
@@ -8,16 +12,9 @@ spring:
   config:
     import: optional:file:./.env[.properties]
 
-  cloud:
-    consul:
-      host: ${CONSUL_HOST}
-      port: ${CONSUL_PORT}
-      discovery:
-        instance-id: ${spring.application.name}:${random.uuid}
-
   security:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://${KC_HTTP_HOST}:${KC_HTTP_PORT}/realms/${KC_REALM}
+          issuer-uri: http://${KC_HTTP_HOST:localhost}:${KC_HTTP_PORT:8088}/realms/${KC_REALM:bankapp}
         server-id: exchange

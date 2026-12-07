@@ -1,19 +1,16 @@
 server:
-  port: 0
+  port: ${SERVER_PORT:0}
   forward-headers-strategy: native
+
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:}
 
 spring:
   application:
     name: front-ui
   config:
     import: optional:file:./.env[.properties]
-
-  cloud:
-    consul:
-      host: ${CONSUL_HOST}
-      port: ${CONSUL_PORT}
-      discovery:
-        instance-id: ${spring.application.name}:${random.uuid}
 
   mvc:
     hiddenmethod:
@@ -33,9 +30,9 @@ spring:
               - openid
         provider:
           keycloak:
-            issuer-uri: http://${KC_HTTP_HOST}:${KC_HTTP_PORT}/realms/${KC_REALM}
+            issuer-uri: http://${KC_HTTP_HOST:localhost}:${KC_HTTP_PORT:8088}/realms/${KC_REALM:bankapp}
 
   http:
     serviceclient:
       api-gateway:
-        base-url: http://${API_GATEWAY_HOST}:${API_GATEWAY_PORT}
+        base-url: http://${API_GATEWAY_HOST:localhost}:${API_GATEWAY_PORT:8080}

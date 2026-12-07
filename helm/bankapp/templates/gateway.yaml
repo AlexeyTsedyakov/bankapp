@@ -1,0 +1,15 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.global.config.gateway.name }}
+  labels:
+    {{- include "bankapp.labels" . | nindent 4 }}
+spec:
+  gatewayClassName: {{ .Values.global.config.gateway.className }}
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: {{ .Values.global.config.gateway.port }}
+      allowedRoutes:
+        namespaces:
+          from: Same

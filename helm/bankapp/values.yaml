@@ -1,0 +1,32 @@
+global:
+  existingSecret: "bankapp-secrets"
+  javaToolOptions: "-Xmx256m -XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=2"
+
+  config:
+    server:
+      port: 8080
+      managementPort: 9090
+
+    postgres:
+      host: db
+      port: 5432
+      db: bankapp
+      user: postgres
+
+    keycloak:
+      httpHost: keycloak
+      httpPort: 8088
+      httpManagementPort: 9000
+      realm: bankapp
+      bootstrapAdminUsername: admin
+
+    gateway:
+      name: bankapp-gateway
+      className: nginx
+      host: bankapp-gateway-nginx
+      port: 8080
+
+    mailpit:
+      host: mailpit
+      smtpPort: 1025
+      uiPort: 8025

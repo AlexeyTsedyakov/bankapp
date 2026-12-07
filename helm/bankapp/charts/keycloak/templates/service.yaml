@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "keycloak.serviceName" . }}
+  labels:
+    {{- include "keycloak.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ (((.Values.global).config).keycloak).httpPort | default .Values.config.keycloak.httpPort }}
+      targetPort: http
+      protocol: TCP
+    - name: management
+      port: {{ (((.Values.global).config).keycloak).httpManagementPort | default .Values.config.keycloak.httpManagementPort }}
+      targetPort: management
+      protocol: TCP
+  selector:
+    {{- include "keycloak.selectorLabels" . | nindent 4 }}

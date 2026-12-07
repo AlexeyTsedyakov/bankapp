@@ -1,0 +1,11 @@
+{{- if .Values.realmImport.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "keycloak.fullname" . }}-realm
+  labels:
+    {{- include "keycloak.labels" . | nindent 4 }}
+data:
+  {{ .Values.realmImport.fileName }}: |
+    {{- (.Values.realmImport.content | default (.Files.Get (printf "files/%s" .Values.realmImport.fileName))) | nindent 4 }}
+{{- end }}
